@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .title-font {
+            font-family: 'Playfair Display', serif;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 255, 255, 0.1);
+        }
+        .correct-answer {
+            background-color: #22c55e !important; /* Green 500 */
+            border-color: #16a34a !important;
+        }
+        .wrong-answer {
+            background-color: #ef4444 !important; /* Red 500 */
+            border-color: #dc2626 !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-2xl mx-auto">
+        <!-- Start Screen -->
+        <div id="start-container" class="bg-slate-800 p-8 rounded-2xl shadow-2xl text-center border border-slate-700">
+            <h1 class="title-font text-4xl md:text-5xl font-bold mb-2 text-cyan-400">🧠 JavaScript Quiz</h1>
+            <p class="mb-6 text-slate-300">Shuru karne se pehle apni jaankari dein.</p>
+            <div class="space-y-4">
+                <input type="text" id="name-input" placeholder="Apna Naam Likhein" class="w-full p-4 rounded-lg bg-slate-700 border border-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all text-white text-center text-lg">
+                <input type="tel" id="whatsapp-input" placeholder="Apna WhatsApp Number (e.g., 8684056601)" class="w-full p-4 rounded-lg bg-slate-700 border border-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all text-white text-center text-lg">
+                <button id="start-btn" class="w-full p-4 mt-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 transition-colors font-semibold text-lg transform hover:scale-105">Quiz Shuru Karein</button>
+            </div>
+            <p id="start-message" class="mt-4 text-red-400 min-h-[24px]"></p>
+        </div>
+
+        <!-- Quiz Screen (Initially Hidden) -->
+        <div id="quiz-container" class="bg-slate-800 p-6 md:p-8 rounded-2xl shadow-2xl text-center border border-slate-700 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <p id="player-name" class="text-lg text-slate-300 text-left font-semibold"></p>
+                <button id="start-over-btn" class="text-sm bg-red-800/80 hover:bg-red-700 text-white font-bold py-1 px-3 rounded-md transition-colors">Naya Shuru Karein</button>
+            </div>
+            <p id="score" class="text-2xl font-bold mb-4 text-yellow-400">Score: 0 / 10</p>
+            <div id="question-container" class="bg-slate-900/50 p-6 rounded-lg mb-6 min-h-[120px] flex items-center justify-center border border-slate-700">
+                <p id="question-text" class="text-xl md:text-2xl leading-relaxed font-medium"></p>
+            </div>
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <!-- Option buttons will be dynamically inserted here -->
+            </div>
+            <div id="button-container" class="mt-4">
+                <button id="next-btn" class="w-full p-4 rounded-lg bg-green-600 hover:bg-green-700 transition-colors font-semibold text-lg hidden transform hover:scale-105">Next Question</button>
+                <button id="restart-btn" class="w-full p-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 transition-colors font-semibold text-lg hidden transform hover:scale-105">Dubara Khelein</button>
+            </div>
+            <p id="message" class="mt-6 text-xl min-h-[32px] font-semibold"></p>
+        </div>
+    </div>
+    
+    <script>
+        const startContainer = document.getElementById('start-container');
+        const nameInput = document.getElementById('name-input');
+        const whatsappInput = document.getElementById('whatsapp-input');
+        const startBtn = document.getElementById('start-btn');
+        const startMessage = document.getElementById('start-message');
+
+        const quizContainer = document.getElementById('quiz-container');
+        const playerNameDisplay = document.getElementById('player-name');
+        const scoreDisplay = document.getElementById('score');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const startOverBtn = document.getElementById('start-over-btn');
+        const message = document.getElementById('message');
+
+        const questions = [
+            { question: "What is JavaScript mainly used for?", options: ["Styling web pages", "Making web pages interactive", "Storing data", "Server management"], correctAnswer: "Making web pages interactive" },
+            { question: "Which keyword is used to declare a variable that cannot be changed?", options: ["var", "let", "const", "static"], correctAnswer: "const" },
+            { question: "Which of the following is not a JavaScript data type?", options: ["String", "Boolean", "Character", "Object"], correctAnswer: "Character" },
+            { question: 'What will `console.log(5 == "5")` print?', options: ["false", "true", "undefined", "error"], correctAnswer: "true" },
+            { question: 'What will `console.log(5 === "5")` print?', options: ["true", "false", "5", "error"], correctAnswer: "false" },
+            { question: "Which of the following defines an arrow function?", options: ["function add(a,b){return a+b;}", "let add = (a,b) => a+b;", "arrow add(a,b){a+b}", "=> function add(a,b)"], correctAnswer: "let add = (a,b) => a+b;" },
+            { question: "What is a callback function?", options: ["A function that calls itself", "A function passed into another function", "A function inside a loop", "A function with no parameters"], correctAnswer: "A function passed into another function" },
+            { question: "What is hoisting?", options: ["Moving variables to top before execution", "Deleting variables", "Looping arrays", "Importing scripts"], correctAnswer: "Moving variables to top before execution" },
+            { question: "A Promise can be in how many states?", options: ["1", "2", "3 (Pending, Resolved, Rejected)", "4"], correctAnswer: "3 (Pending, Resolved, Rejected)" },
+            { question: "What does the Event Loop do?", options: ["Stops code execution", "Handles async tasks after sync code", "Runs only setTimeout functions", "Compiles JavaScript"], correctAnswer: "Handles async tasks after sync code" }
+        ];
+
+        let usedIndexes = new Set();
+        let score = 0;
+        let playerName = '';
+        let whatsappNumber = '';
+
+        function initQuiz() {
+            playerName = nameInput.value.trim();
+            whatsappNumber = whatsappInput.value.trim();
+
+            if (!playerName) {
+                startMessage.textContent = "Please enter your name.";
+                return;
+            }
+            if (!/^\d{10,15}$/.test(whatsappNumber)) {
+                startMessage.textContent = "Please enter a valid WhatsApp number.";
+                return;
+            }
+            
+            const welcomeMessage = encodeURIComponent(`Hello ${playerName}, you have logged in successfully to the JavaScript Quiz!`);
+            const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${welcomeMessage}`;
+            window.open(whatsappUrl, '_blank');
+
+            playerNameDisplay.textContent = `Khiladi: ${playerName}`;
+            startContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            startGame();
+        }
+
+        function startGame() {
+            score = 0;
+            usedIndexes.clear();
+            scoreDisplay.textContent = `Score: 0 / ${questions.length}`;
+            message.textContent = '';
+            restartBtn.classList.add('hidden');
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            if (usedIndexes.size === questions.length) {
+                endQuiz();
+                return;
+            }
+
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * questions.length);
+            } while (usedIndexes.has(newIndex));
+            
+            window.currentQuestionIndex = newIndex;
+            usedIndexes.add(newIndex);
+            
+            const currentQuestion = questions[newIndex];
+            questionText.textContent = currentQuestion.question;
+            
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.className = 'option-btn w-full p-4 rounded-lg bg-slate-700 hover:bg-slate-600 border border-slate-600 text-left text-base';
+                button.onclick = () => checkAnswer(option, button);
+                optionsContainer.appendChild(button);
+            });
+            
+            nextBtn.classList.add('hidden');
+            message.textContent = '';
+        }
+
+        function checkAnswer(selectedOption, selectedButton) {
+            const currentQuestion = questions[window.currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.correctAnswer;
+
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === currentQuestion.correctAnswer) {
+                    btn.classList.add('correct-answer');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                scoreDisplay.textContent = `Score: ${score} / ${questions.length}`;
+                message.textContent = "Sahi Jawab! Shabaash!";
+                message.className = 'mt-6 text-xl min-h-[32px] font-semibold text-green-400';
+            } else {
+                selectedButton.classList.add('wrong-answer');
+                message.textContent = `Galat Jawab!`;
+                message.className = 'mt-6 text-xl min-h-[32px] font-semibold text-red-400';
+            }
+            
+            nextBtn.classList.remove('hidden');
+        }
+
+        function endQuiz() {
+            optionsContainer.innerHTML = '';
+            nextBtn.classList.add('hidden');
+            restartBtn.classList.remove('hidden');
+            
+            questionText.textContent = `Aapka Final Score: ${score} / ${questions.length}`;
+
+            if (score === questions.length) {
+                message.textContent = `Badhai ho, ${playerName}! Aap jeet gaye!`;
+                message.className = 'mt-6 text-xl min-h-[32px] font-semibold text-green-400';
+                // Send winner's message to WhatsApp
+                const winnerMessage = encodeURIComponent('I have won the JavaScript Quiz!');
+                const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${winnerMessage}`;
+                window.open(whatsappUrl, '_blank');
+            } else {
+                message.textContent = `Quiz Pura Hua. Agli baar behtar koshish karein!`;
+                message.className = 'mt-6 text-xl min-h-[32px] font-semibold text-yellow-400';
+            }
+        }
+        
+        startBtn.addEventListener('click', initQuiz);
+        nextBtn.addEventListener('click', displayQuestion);
+        restartBtn.addEventListener('click', startGame);
+        startOverBtn.addEventListener('click', () => {
+             quizContainer.classList.add('hidden');
+             startContainer.classList.remove('hidden');
+             nameInput.value = '';
+             whatsappInput.value = '';
+             startMessage.textContent = '';
+        });
+        
+        [nameInput, whatsappInput].forEach(input => {
+            input.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') startBtn.click();
+            });
+        });
+    </script>
+</body>
+</html>
